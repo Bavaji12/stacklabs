@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FolderKanban, CheckSquare, AlertTriangle, Users, CheckCircle2, Clock } from 'lucide-react';
+import { FolderKanban, CheckSquare, AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
 import { StatCard } from '../components/StatCard';
 import { StatusBadge, PriorityBadge } from '../components/Badges';
 import api from '../services/api';
@@ -8,6 +8,7 @@ import api from '../services/api';
 export default function AdminDashboard() {
   const [overview, setOverview] = useState(null);
   const [overdue, setOverdue] = useState([]);
+  const [apiOffline, setApiOffline] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -15,17 +16,27 @@ export default function AdminDashboard() {
       .then(([ovRes, odRes]) => {
         setOverview(ovRes.data);
         setOverdue(odRes.data);
+        setApiOffline(false);
+      })
+      .catch(() => {
+        setApiOffline(true);
       })
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <div className="text-sm text-slate-500">Loading admin dashboard...</div>;
+  if (loading) return <div className="text-sm text-slate-500">Loading dashboard...</div>;
 
   return (
     <div className="space-y-6">
+      {apiOffline && (
+        <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm">
+          Backend API is not reachable at <code className="font-mono">{import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api'}</code>. Start the backend server or configure <code className="font-mono">VITE_API_BASE_URL</code> to load live database metrics.
+        </div>
+      )}
+
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Admin Dashboard</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
           <p className="text-sm text-slate-500 mt-1">Organization-wide projects, tasks, and user health</p>
         </div>
         <div className="flex gap-2">
