@@ -47,7 +47,13 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider value={{ user, loading, logout, refreshUser: initSession }}>
-      {children}
+      {loading ? (
+        <div className="min-h-screen flex items-center justify-center bg-slate-50">
+          <div className="animate-spin rounded-full h-8 w-8 border-2 border-indigo-600 border-t-transparent" />
+        </div>
+      ) : (
+        children
+      )}
     </AuthContext.Provider>
   );
 }
