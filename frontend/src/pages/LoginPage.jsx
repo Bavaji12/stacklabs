@@ -24,7 +24,11 @@ export default function LoginPage() {
       else if (user.role === 'MANAGER') navigate('/manager');
       else navigate('/employee');
     } catch (err) {
-      setError(err.response?.data?.detail || 'Invalid credentials');
+      if (!err.response) {
+        setError('Unable to reach the backend server. Please verify the API is running.');
+      } else {
+        setError(err.response?.data?.detail || 'Invalid credentials');
+      }
     } finally {
       setSubmitting(false);
     }
